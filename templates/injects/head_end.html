@@ -21,3 +21,98 @@
 <!-- RSS Feed -->
 <!-- <link rel="alternate" type="application/rss+xml" title="{{ config.title }} - RSS Feed" href="{{ get_url(path="rss.xml") | safe }}" /> -->
 
+
+<!-- ============================================================ -->
+<!-- Structured data: WebSite + Person (site-wide, every page)     -->
+<!-- ============================================================ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://lgrunwald.dev/#website",
+      "url": "https://lgrunwald.dev/",
+      "name": "Luca's Paper",
+      "description": {{ config.description | json_encode | safe }},
+      "inLanguage": {{ ctx.lang | json_encode | safe }},
+      "publisher": { "@id": "https://lgrunwald.dev/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://lgrunwald.dev/#person",
+      "name": "Luca Grunwald",
+      "alternateName": "Jan Luca Grunwald",
+      "givenName": "Luca",
+      "familyName": "Grunwald",
+      "jobTitle": "System Engineer",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Siemens Mobility",
+	"url": "https://mobility.siemens.com"
+      },
+      "url": "https://lgrunwald.dev/",
+      "image": "https://lgrunwald.dev/assets/avatar.png",
+      "description": "Dual Student @ Siemens Mobility | Fan of Rust and Linux | Tech Nerd",
+      "knowsAbout": ["Rust", "Linux", "NixOS", "AI Agents"],
+      "knowsLanguage": ["de", "en", "fr"],
+      "sameAs": [
+        "https://github.com/sirg2",
+        "https://www.linkedin.com/in/luca-grunwald",
+        "https://mastodon.social/@lgrunwald"
+      ]
+    }
+  ]
+}
+</script>
+
+<!-- ============================================================ -->
+<!-- Structured data: BlogPosting (nur auf Blog-Artikeln)          -->
+<!-- ============================================================ -->
+{%- if ctx.is_article %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ page.title | json_encode | safe }},
+  "url": {{ current_url | json_encode | safe }},
+  "mainEntityOfPage": { "@type": "WebPage", "@id": {{ current_url | json_encode | safe }} },
+  "author": { "@id": "https://lgrunwald.dev/#person" },
+  "publisher": { "@id": "https://lgrunwald.dev/#person" },
+  "isPartOf": { "@id": "https://lgrunwald.dev/#website" },
+  "inLanguage": {{ ctx.lang | json_encode | safe }},
+  "wordCount": {{ page.word_count }},
+  "timeRequired": "PT{{ page.reading_time }}M"
+  {%- if page.description is string %},
+  "description": {{ page.description | json_encode | safe }}
+  {%- endif %}
+  {%- if page.date is string %},
+  "datePublished": "{{ <_datetime value={page.date} _format=`%FT%T%:z` /> }}"
+  {%- endif %}
+  {%- if page.updated is string %},
+  "dateModified": "{{ <_datetime value={page.updated} _format=`%FT%T%:z` /> }}"
+  {%- endif %}
+  {%- if page.taxonomies?.tags %},
+  "keywords": {{ page.taxonomies.tags | json_encode | safe }}
+  {%- endif %}
+}
+</script>
+{%- endif %}
+
+<!-- ============================================================ -->
+<!-- Structured data: ProfilePage (nur auf der About-Seite)        -->
+<!-- Datei: content/pages/about/index.md bzw. index.de.md          -->
+<!-- ============================================================ -->
+{%- if page.relative_path is string and page.relative_path is starting_with("pages/about/") %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": {{ current_url | json_encode | safe }},
+  "url": {{ current_url | json_encode | safe }},
+  "inLanguage": {{ ctx.lang | json_encode | safe }},
+  "mainEntity": { "@id": "https://lgrunwald.dev/#person" },
+  "isPartOf": { "@id": "https://lgrunwald.dev/#website" }
+}
+</script>
+{%- endif %}
